@@ -1,0 +1,86 @@
+# onlymcp configuration example
+# First run (python -m onlymcp) auto-creates config.toml with a random auth_token.
+# Do NOT commit config.toml to git.
+
+# Allowed workspace root directories for file editing, review, and command execution.
+# Relative paths passed by the model resolve against active_workspace.
+workspaces = ["."]
+# Currently active workspace (switch anytime via: python -m onlymcp ws use <name|index|path>)
+active_workspace = "."
+
+# Directory names ignored by list_dir / search_text / find_files
+ignore_dirs = [
+    ".git",
+    ".venv",
+    "venv",
+    "node_modules",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    "dist",
+    ".idea",
+    ".vscode",
+]
+
+[server]
+name = "onlymcp"
+host = "127.0.0.1"
+port = 7739
+# Streamable HTTP path exposed to Gemini web / remote MCP clients
+path = "/mcp"
+# Bearer token (also default OAuth client_secret). Can be overridden by ONLYMCP_AUTH_TOKEN.
+auth_token = "CHANGE_ME_TO_A_RANDOM_TOKEN"
+# Use stateless HTTP mode (recommended behind tunnels / reverse proxies)
+stateless_http = true
+# Optional explicit public URL (leave empty to auto-detect from X-Forwarded-Proto / Host)
+public_url = ""
+# CORS origins allowed for browser-based MCP clients
+cors_origins = ["*"]
+
+# Built-in OAuth 2.1 Authorization Server (required by Gemini web)
+[oauth]
+enabled = true
+client_id = "onlymcp"
+client_secret = ""
+access_token_ttl = 86400
+# Default false: auto-approve for the static client (client_secret is still verified at /oauth/token).
+require_token_on_authorize = false
+# Default false: disable public Dynamic Client Registration (/oauth/register) to prevent DoS.
+allow_dcr = false
+
+# Permission management (hot-reloaded automatically when updated via CLI)
+[permissions]
+# Available modes:
+#   read_only   : read/list/search/git review only (no writes, deletes, or commands)
+#   workspace   : (DEFAULT) full dev/debug inside allowed workspaces only
+#   full_access : [DANGEROUS] disables workspace path sandbox (access ANY path on machine)
+mode = "workspace"
+# Safety latch: full_access is IGNORED unless this is explicitly set to true
+allow_dangerous_full_access = false
+allow_write = true
+allow_delete = true
+allow_exec = true
+allow_process = true
+
+# Limits to protect context window and keep the server responsive
+[limits]
+max_read_lines = 500
+max_output_chars = 20000
+default_command_timeout = 30
+max_command_timeout = 300
+max_search_results = 100
+
+# Custom downstream MCP servers mounted under /mcp (supports streamable-http, sse, stdio)
+[mcp_servers.ida] # (you can delete this example)
+enabled = true
+transport = "streamable-http"               # streamable-http | sse | stdio
+url = "http://127.0.0.1:13337/mcp"
+prefix = "ida"                              # tool name prefix, e.g. ida_pro
+optional = true                             # don't block startup when offline
+include_tools = []                          # allowlist (empty = all)
+exclude_tools = ["py_eval", "py_exec_file"]
+# headers = { Authorization = "Bearer ..." }   # optional HTTP/SSE headers
+# command = "uvx"                              # stdio only
+# args = ["some-mcp-server"]                   # stdio only
+# env = { LOG_LEVEL = "INFO" }                 # stdio only
+# cwd = "."                                    # stdio only
