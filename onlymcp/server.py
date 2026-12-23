@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import argparse
 import logging
+import shlex
 import sys
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -350,6 +352,86 @@ def _cmd_perms(args: list[str], config_path: Path) -> int:
     return 1
 
 
+def _start_interactive_console(
+    uv_server: uvicorn.Server,
+    config_path: Path,
+    url: str,
+) -> None:
+    """Run a lightweight interactive command loop in a daemon thread while the server is running."""
+    if not sys.stdin or not sys.stdin.isatty():
+        return
+
+    def _print_help() -> None:
+        print(
+            "\nInteractive commands (hot-reloaded automatically):\n"
+            "  ws list | add <PATH> [--use] | use <ID|NAME|PATH> | remove <ID|NAME|PATH>\n"
+            "  perms status | set <read-only|workspace>\n"
+            "  perms set full-access --i-know-what-i-am-doing\n"
+            "  status                Show active workspace & permission mode\n"
+            "  help                  Show this help\n"
+            "  exit / quit           Stop the server cleanly\n"
+        )
+
+    def _loop() -> None:
+        logger.info("Interactive console ready. Type 'help' for runtime commands.")
+        while not uv_server.should_exit:
+            try:
+                line = input()
+            except EOFError:
+                break
+            except KeyboardInterrupt:
+                uv_server.should_exit = True
+                break
+
+            text = line.strip()
+            if not text:
+                continue
+            try:
+                tokens = shlex.split(text)
+            except ValueError as exc:
+                print(f"Parse error: {exc}")
+                continue
+
+            cmd = tokens[0].lower()
+            rest = tokens[1:]
+
+            if cmd in ("exit", "quit"):
+                logger.info("Shutting down onlymcp...")
+                uv_server.should_exit = True
+                break
+            if cmd in ("help", "?"):
+                _print_help()
+                continue
+            if cmd == "status":
+                try:
+                    c = load_config(config_path if config_path.exists() else None)
+                    print(
+                        f"URL: {url}\n"
+                        f"Active workspace: {c.active_workspace}\n"
+                        f"Permission mode:  {c.permissions.effective_mode.replace('_', '-')}"
+                    )
+                except Exception as exc:
+                    print(f"Error reading status: {exc}")
+                continue
+            if cmd in ("ws", "workspace"):
+                try:
+                    _cmd_workspace(rest, config_path)
+                except SystemExit:
+                    pass
+                continue
+            if cmd == "perms":
+                try:
+                    _cmd_perms(rest, config_path)
+                except SystemExit:
+                    pass
+                continue
+
+            print(f"Unknown command: '{cmd}'. Type 'help' for available commands.")
+
+    thread = threading.Thread(target=_loop, name="onlymcp-console", daemon=True)
+    thread.start()
+
+
 def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="onlymcp",
@@ -519,14 +601,20 @@ def main(argv: list[str] | None = None) -> int:
         "Health check: http://%s:%d/healthz", config.server.host, config.server.port
     )
 
+    url = f"http://{config.server.host}:{config.server.port}{config.server.path}"
+    uv_config = uvicorn.Config(
+        app,
+        host=config.server.host,
+        port=config.server.port,
+        log_level=args.log_level.lower(),
+        log_config=None,  # Reuse our ColorFormatter root handler
+    )
+    uv_server = uvicorn.Server(uv_config)
+    cfg_path = config.config_path or _resolve_config_path(args.config)
+    _start_interactive_console(uv_server, cfg_path, url)
+
     try:
-        uvicorn.run(
-            app,
-            host=config.server.host,
-            port=config.server.port,
-            log_level=args.log_level.lower(),
-            log_config=None,  # Reuse our ColorFormatter root handler
-        )
+        uv_server.run()
     finally:
         pm.kill_all()
     return 0

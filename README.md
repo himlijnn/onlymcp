@@ -33,16 +33,16 @@ Bundle all of these capabilities behind a single MCP endpoint using a tunneling 
 python -m venv .venv
 # Windows: .venv\Scripts\Activate.ps1
 # macOS/Linux: source .venv/bin/activate
-pip install fastmcp uvicorn tomlkit httpx pytest
+pip install -e .
 ```
 
 ### 2. Start
 
 ```bash
-python -m onlymcp
+onlymcp
 ```
 
-On first launch, `config.toml` and a random `auth_token` are generated automatically and printed in the terminal; edit the config as needed.
+On first launch, `config.toml` and a random `auth_token` are generated automatically and printed in the terminal; edit the config as needed. While running, you can also type `help`, `ws`, `perms`, `status`, or `exit` directly in the terminal.
 
 ### Example: Connect to Google Gemini
 
@@ -80,15 +80,15 @@ exclude_tools = ["py_eval", "py_exec_file"]
 
 | Command | Description |
 | - | - |
-| `python -m onlymcp` | Start the gateway (default: `127.0.0.1:7739/mcp`) |
-| `python -m onlymcp --no-auth --workspace <PATH>` | Local debugging only — start without authentication |
-| `python -m onlymcp ws list` | List allowed workspaces and the active workspace |
-| `python -m onlymcp ws add <PATH> [--use]` | Add an allowed workspace (`--use` also sets it active) |
-| `python -m onlymcp ws use <ID\|NAME\|PATH>` | Switch the active workspace (auto hot-reload) |
-| `python -m onlymcp ws remove <ID\|NAME\|PATH>` | Remove a workspace from the allowlist |
-| `python -m onlymcp perms status` | Show current permission mode and capability flags |
-| `python -m onlymcp perms set <read-only\|workspace>` | Switch permission mode (auto hot-reload) |
-| `python -m onlymcp perms set full-access --i-know-what-i-am-doing` | Enable full-access mode (dangerous!) |
+| `onlymcp` | Start the gateway (default: `127.0.0.1:7739/mcp`) |
+| `onlymcp --no-auth --workspace <PATH>` | Local debugging only — start without authentication |
+| `onlymcp ws list` | List allowed workspaces and the active workspace |
+| `onlymcp ws add <PATH> [--use]` | Add an allowed workspace (`--use` also sets it active) |
+| `onlymcp ws use <ID\|NAME\|PATH>` | Switch the active workspace (auto hot-reload) |
+| `onlymcp ws remove <ID\|NAME\|PATH>` | Remove a workspace from the allowlist |
+| `onlymcp perms status` | Show current permission mode and capability flags |
+| `onlymcp perms set <read-only\|workspace>` | Switch permission mode (auto hot-reload) |
+| `onlymcp perms set full-access --i-know-what-i-am-doing` | Enable full-access mode (dangerous!) |
 
 ### Built-in MCP Tools
 

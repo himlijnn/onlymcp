@@ -33,17 +33,16 @@
 python -m venv .venv
 # Windows: .venv\Scripts\Activate.ps1
 # macOS/Linux: source .venv/bin/activate
-pip install fastmcp uvicorn tomlkit httpx pytest
+pip install -e .
 ```
 
 ### 2. 启动
 
 ```bash
-python -m onlymcp
+onlymcp
 ```
 
-首次启动时自动生成 `config.toml` 与随机 `auth_token` 并在终端打印；可按需修改其中的选项。
-
+首次启动时自动生成 `config.toml` 与随机 `auth_token` 并在终端打印；可按需修改其中的选项。服务运行时可在当前终端输入 `help`、`ws`、`perms`、`status`、`exit` 等命令实时操作。
 
 ### 示例：接入 Google Gemini
 
@@ -81,15 +80,15 @@ exclude_tools = ["py_eval", "py_exec_file"]
 
 | 命令 | 说明 |
 | - | - |
-| `python -m onlymcp` | 启动网关，默认为 `127.0.0.1:7739/mcp` |
-| `python -m onlymcp --no-auth --workspace <PATH>` | 仅限本机调试，关闭鉴权启动 |
-| `python -m onlymcp ws list` | 查看允许的工作区与当前激活工作区 |
-| `python -m onlymcp ws add <PATH> [--use]` | 添加允许的工作区（`--use` 同时设为激活） |
-| `python -m onlymcp ws use <ID\|NAME\|PATH>` | 切换当前激活工作区（自动热重载） |
-| `python -m onlymcp ws remove <ID\|NAME\|PATH>` | 移除指定工作区 |
-| `python -m onlymcp perms status` | 查看当前权限模式与能力开关 |
-| `python -m onlymcp perms set <read-only\|workspace>` | 切换权限模式（自动热重载） |
-| `python -m onlymcp perms set full-access --i-know-what-i-am-doing` | 使用完全访问模式（危险！） |
+| `onlymcp` | 启动网关，默认为 `127.0.0.1:7739/mcp` |
+| `onlymcp --no-auth --workspace <PATH>` | 仅限本机调试，关闭鉴权启动 |
+| `onlymcp ws list` | 查看允许的工作区与当前激活工作区 |
+| `onlymcp ws add <PATH> [--use]` | 添加允许的工作区（`--use` 同时设为激活） |
+| `onlymcp ws use <ID\|NAME\|PATH>` | 切换当前激活工作区（自动热重载） |
+| `onlymcp ws remove <ID\|NAME\|PATH>` | 移除指定工作区 |
+| `onlymcp perms status` | 查看当前权限模式与能力开关 |
+| `onlymcp perms set <read-only\|workspace>` | 切换权限模式（自动热重载） |
+| `onlymcp perms set full-access --i-know-what-i-am-doing` | 使用完全访问模式（危险！） |
 
 ### 内置 MCP 工具
 
