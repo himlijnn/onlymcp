@@ -473,7 +473,7 @@ def main(argv: list[str] | None = None) -> int:
         config.active_workspace = match
     if args.permission_mode:
         config.permissions.mode = args.permission_mode.replace("-", "_")
-    if args.i_know_what_i_am_doing_full_access:
+    if args.i_know_what_i_am_doing:
         config.permissions.allow_dangerous_full_access = True
 
     if (
