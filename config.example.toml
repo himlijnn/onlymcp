@@ -28,7 +28,8 @@ host = "127.0.0.1"
 port = 7739
 # Streamable HTTP path exposed to Gemini web / remote MCP clients
 path = "/mcp"
-# Bearer token (also default OAuth client_secret). Can be overridden by ONLYMCP_AUTH_TOKEN.
+# Static Bearer token (auto-generated on first run; you can replace it with any custom secret).
+# Can also be overridden via ONLYMCP_AUTH_TOKEN. Delete .oauth_state.json + restart to revoke old OAuth tokens.
 auth_token = "CHANGE_ME_TO_A_RANDOM_TOKEN"
 # Use stateless HTTP mode (recommended behind tunnels / reverse proxies)
 stateless_http = true
@@ -41,6 +42,7 @@ cors_origins = ["*"]
 [oauth]
 enabled = true
 client_id = "onlymcp"
+# Leave empty to reuse server.auth_token, or set a separate secret so changing auth_token won't affect OAuth clients.
 client_secret = ""
 access_token_ttl = 86400
 # Default false: auto-approve for the static client (client_secret is still verified at /oauth/token).

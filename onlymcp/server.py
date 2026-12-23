@@ -615,6 +615,8 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         uv_server.run()
+    except KeyboardInterrupt:
+        pass
     finally:
         pm.kill_all()
     return 0
