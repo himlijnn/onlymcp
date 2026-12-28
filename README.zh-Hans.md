@@ -109,3 +109,10 @@ exclude_tools = ["py_eval", "py_exec_file"]
 | `start_process` / `manage_process` | 启动与管理后台/交互进程（`list`/`status`/`send_input`/`kill`） |
 | `workspace_info` / `gateway_status` | 查看工作区环境/权限与已挂载 MCP 状态 |
 
+## 开源许可
+
+- [FastMCP](https://github.com/PrefectHQ/fastmcp) - Apache-2.0
+- [HTTPX](https://github.com/encode/httpx) - BSD-3-Clause
+- [TOML Kit](https://github.com/python-poetry/tomlkit) - MIT
+- [uvicorn](https://github.com/Kludex/uvicorn) - BSD-3-Clause
+

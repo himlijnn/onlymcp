@@ -108,3 +108,10 @@ exclude_tools = ["py_eval", "py_exec_file"]
 | `run_command` | Run build, test, and other shell commands |
 | `start_process` / `manage_process` | Start and manage background/interactive processes (`list`/`status`/`send_input`/`kill`) |
 | `workspace_info` / `gateway_status` | Inspect workspace environment/permissions and mounted MCP status |
+
+## Open Source Licenses
+
+- [FastMCP](https://github.com/PrefectHQ/fastmcp) - Apache-2.0
+- [HTTPX](https://github.com/encode/httpx) - BSD-3-Clause
+- [TOML Kit](https://github.com/python-poetry/tomlkit) - MIT
+- [uvicorn](https://github.com/Kludex/uvicorn) - BSD-3-Clause
