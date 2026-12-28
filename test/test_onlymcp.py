@@ -641,3 +641,36 @@ def test_first_run_auto_generates_config_and_token(tmp_path: Path) -> None:
     same_path, token2 = ensure_default_config(target)
     assert same_path == created_path
     assert token2 is None
+
+
+def test_split_console_command_preserves_windows_paths() -> None:
+    from onlymcp.server import _split_console_command
+
+    assert _split_console_command(r"ws add C:\Users\aqua\Desktop", posix=False) == [
+        "ws",
+        "add",
+        r"C:\Users\aqua\Desktop",
+    ]
+    assert _split_console_command(
+        r'ws add "C:\Users\aqua\My Folder" --use', posix=False
+    ) == [
+        "ws",
+        "add",
+        r"C:\Users\aqua\My Folder",
+        "--use",
+    ]
+    assert _split_console_command(
+        r"ws remove 'C:\Users\aqua\My Folder'", posix=False
+    ) == [
+        "ws",
+        "remove",
+        r"C:\Users\aqua\My Folder",
+    ]
+    assert _split_console_command(
+        'ws add "/tmp/my folder" --use', posix=True
+    ) == [
+        "ws",
+        "add",
+        "/tmp/my folder",
+        "--use",
+    ]

@@ -14,18 +14,23 @@ Bundle all of these capabilities behind a single MCP endpoint using a tunneling 
 
 ## Features
 
-- **Single-Endpoint Aggregation**: Exposes a single Streamable HTTP endpoint with built-in standard OAuth 2.1 and static Bearer authentication
-- **Built-in Dev Tools**: File read/write and diff editing, text search, Git review, command execution, and background process management
-- **Custom MCP Mounting**: Mount additional MCP servers in `config.toml` with namespace prefixes, tool filtering, and graceful offline degradation
-- **Workspace & Safety Controls**
-  - Multi-workspace allowlist with live CLI hot-switching; defaults to `workspace` mode, with `read-only` and `full-access` modes supported
-  - Logs audit warnings when code/content is reduced; in `workspace` mode, deleting files moves them to the OS Recycle Bin / Trash to prevent accidental loss
-
-## Requirements
-
-- Python 3.11+
+- Single-endpoint aggregation exposing a single Streamable HTTP endpoint
+  - Built-in standard OAuth 2.1 and static Bearer authentication
+- Built-in dev tools
+  - File read/write and diff editing
+  - Text search and Git review
+  - Command execution
+- Custom MCP mounting
+  - Mount additional MCP servers in `config.toml` with namespace prefixes, tool filtering, and offline degradation
+- Workspace & environment safety
+  - Multi-workspace allowlist with live CLI hot-switching
+  - Defaults to `workspace` mode, with `read-only` and `full-access` modes supported
+  - Logs warnings when code is deleted; in `workspace` mode, deleting files only moves them to the OS Recycle Bin / Trash
 
 ## Quick Start
+
+Download the latest source code and check the required environment:
+- Python 3.11+
 
 ### 1. Install Dependencies
 
@@ -41,8 +46,10 @@ pip install -e .
 ```bash
 onlymcp
 ```
-
-On first launch, `config.toml` and a random `auth_token` are generated automatically and printed in the terminal; edit the config as needed. While running, you can also type `help`, `ws`, `perms`, `status`, or `exit` directly in the terminal.
+> [!NOTE]
+> On first launch, `config.toml` and a random `auth_token` are generated automatically and printed in the terminal; edit the options as needed.
+> 
+> While running, you can type `help`, `ws`, `perms`, `status`, or `exit` directly in the terminal for live control.
 
 ### Example: Connect to Google Gemini
 

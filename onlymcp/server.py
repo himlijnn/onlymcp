@@ -352,6 +352,20 @@ def _cmd_perms(args: list[str], config_path: Path) -> int:
     return 1
 
 
+def _split_console_command(text: str, *, posix: bool | None = None) -> list[str]:
+    """Split an interactive console command line, preserving Windows backslashes."""
+    use_posix = (sys.platform != "win32") if posix is None else posix
+    tokens = shlex.split(text, posix=use_posix)
+    if not use_posix:
+        cleaned: list[str] = []
+        for token in tokens:
+            if len(token) >= 2 and token[0] == token[-1] and token[0] in ('"', "'"):
+                token = token[1:-1]
+            cleaned.append(token)
+        return cleaned
+    return tokens
+
+
 def _start_interactive_console(
     uv_server: uvicorn.Server,
     config_path: Path,
@@ -387,7 +401,7 @@ def _start_interactive_console(
             if not text:
                 continue
             try:
-                tokens = shlex.split(text)
+                tokens = _split_console_command(text)
             except ValueError as exc:
                 print(f"Parse error: {exc}")
                 continue
