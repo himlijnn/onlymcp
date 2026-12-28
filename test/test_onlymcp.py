@@ -540,7 +540,7 @@ def test_audit_logs_trash_and_delete_cmd_guard(tmp_path: Path, caplog: pytest.Lo
     assert "[AUDIT][DELETE] tool=delete_file action=MOVED_TO_TRASH" in joined
     assert "[AUDIT][BLOCKED_DELETE_CMD] tool=run_command" in joined
 
-    # full_access mode allows permanent delete
+    # full_access mode still moves deleted files to Recycle Bin / Trash
     caplog.clear()
 
     async def run_full() -> None:
@@ -553,13 +553,13 @@ def test_audit_logs_trash_and_delete_cmd_guard(tmp_path: Path, caplog: pytest.Lo
             async with Client(mcp) as client:
                 await client.call_tool("write_file", {"path": "perm.py", "content": "x = 1\n"})
                 res = await client.call_tool("delete_file", {"path": "perm.py"})
-                assert "Permanently deleted" in res.content[0].text
-                assert len(trashed) == 1  # Not called in full_access mode
+                assert "Recycle Bin / Trash" in res.content[0].text
+                assert len(trashed) == 2
         finally:
             pm.kill_all()
 
     asyncio.run(run_full())
-    assert "[AUDIT][DELETE] tool=delete_file action=PERMANENT_DELETE" in "\n".join(
+    assert "[AUDIT][DELETE] tool=delete_file action=MOVED_TO_TRASH mode=full_access" in "\n".join(
         rec.getMessage() for rec in caplog.records
     )
 
@@ -674,3 +674,37 @@ def test_split_console_command_preserves_windows_paths() -> None:
         "/tmp/my folder",
         "--use",
     ]
+
+
+def test_builtin_tool_annotations(tmp_path: Path) -> None:
+    async def run() -> None:
+        cfg = _make_config(tmp_path)
+        mcp, pm = create_server(cfg)
+        try:
+            async with Client(mcp) as client:
+                tools = await client.list_tools()
+                by_name = {t.name: t for t in tools}
+                read_only_tools = {
+                    "list_dir",
+                    "read_file",
+                    "find_files",
+                    "search_text",
+                    "git_status",
+                    "git_diff",
+                    "git_log",
+                    "workspace_info",
+                    "gateway_status",
+                }
+                for name, tool in by_name.items():
+                    ann = tool.annotations
+                    assert ann is not None, f"Missing annotations for {name}"
+                    assert ann.destructive_hint is False, f"{name} should set destructiveHint=False"
+                    assert ann.open_world_hint is False, f"{name} should set openWorldHint=False"
+                    if name in read_only_tools:
+                        assert ann.read_only_hint is True, f"{name} should set readOnlyHint=True"
+                    else:
+                        assert ann.read_only_hint is False, f"{name} should set readOnlyHint=False"
+        finally:
+            pm.kill_all()
+
+    asyncio.run(run())

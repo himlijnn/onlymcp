@@ -90,7 +90,14 @@ def mount_backends(mcp: FastMCP, backends: dict[str, MCPBackendConfig]) -> list[
             logger.warning("Optional backend '%s' failed to mount: %s", name, exc)
             mounted.append(MountedBackend(config=cfg, status="error", detail=str(exc)))
 
-    @mcp.tool()
+    @mcp.tool(
+        annotations={
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        }
+    )
     async def gateway_status() -> str:
         """Show configured downstream MCP backends and currently available tool counts."""
         lines = ["onlymcp Gateway Status", "======================"]

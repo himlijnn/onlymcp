@@ -165,7 +165,20 @@ def register_exec_tools(
     """Register cross-platform command execution, background debug process, and environment tools."""
     pm = process_manager or ProcessManager()
 
-    @mcp.tool()
+    _read_only = {
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    }
+    _exec_mutating = {
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": False,
+        "openWorldHint": False,
+    }
+
+    @mcp.tool(annotations=_exec_mutating)
     def run_command(command: str, cwd: str = ".", timeout: int | None = None) -> str:
         """Run a shell command (build, test, lint, batch debugger, script) inside the workspace."""
         sandbox.require_exec()
@@ -235,7 +248,7 @@ def register_exec_tools(
             parts.append("(no output)")
         return truncate_text("\n".join(parts), limits.max_output_chars)
 
-    @mcp.tool()
+    @mcp.tool(annotations=_exec_mutating)
     def start_process(command: str, cwd: str = ".") -> str:
         """Start a background/interactive process (e.g., gdb/lldb/cdb, dev server, watcher)."""
         sandbox.require_process()
@@ -265,7 +278,7 @@ def register_exec_tools(
             f"cwd={sandbox.display_path(work_dir)} command={command}"
         )
 
-    @mcp.tool()
+    @mcp.tool(annotations=_exec_mutating)
     def manage_process(action: str, process_id: str | None = None, input_text: str | None = None) -> str:
         """Manage background processes: action='list' | 'status' | 'send_input' | 'kill'."""
         act = action.lower().strip()
@@ -321,7 +334,7 @@ def register_exec_tools(
 
         return f"Error: unknown action '{action}'. Use 'list', 'status', 'send_input', or 'kill'."
 
-    @mcp.tool()
+    @mcp.tool(annotations=_read_only)
     def workspace_info() -> str:
         """Inspect host OS, active/allowed workspaces, permission mode, and available dev/debug tools."""
         sandbox.maybe_reload()

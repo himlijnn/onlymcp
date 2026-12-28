@@ -25,7 +25,7 @@ Bundle all of these capabilities behind a single MCP endpoint using a tunneling 
 - Workspace & environment safety
   - Multi-workspace allowlist with live CLI hot-switching
   - Defaults to `workspace` mode, with `read-only` and `full-access` modes supported
-  - Logs warnings when code is deleted; in `workspace` mode, deleting files only moves them to the OS Recycle Bin / Trash
+  - Logs warnings when code is deleted; deleting files only moves them to the OS Recycle Bin / Trash
 
 ## Quick Start
 
@@ -103,7 +103,7 @@ exclude_tools = ["py_eval", "py_exec_file"]
 | - | - |
 | `list_dir` / `find_files` / `search_text` | View directory tree, find files by glob, full-text/regex search |
 | `read_file` / `write_file` / `edit_file` | Read by line range, write files, exact replace with diff preview |
-| `delete_file` | Delete a file (moves to Trash in `workspace`; permanent in `full-access`) |
+| `delete_file` | Delete a file (moves to OS Recycle Bin / Trash in all modes) |
 | `git_status` / `git_diff` / `git_log` | Inspect Git status, diffs, and commit history |
 | `run_command` | Run build, test, and other shell commands |
 | `start_process` / `manage_process` | Start and manage background/interactive processes (`list`/`status`/`send_input`/`kill`) |

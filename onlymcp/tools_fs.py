@@ -43,7 +43,26 @@ def _run_git(args: list[str], cwd: Path, timeout: int, max_chars: int) -> str:
 def register_fs_tools(mcp: FastMCP, sandbox: WorkspaceSandbox, limits: LimitsConfig) -> None:
     """Register Antigravity-style code reading, editing, searching, and review tools."""
 
-    @mcp.tool()
+    _read_only = {
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    }
+    _write_idempotent = {
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    }
+    _write_mutating = {
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": False,
+        "openWorldHint": False,
+    }
+
+    @mcp.tool(annotations=_read_only)
     def list_dir(path: str = ".", depth: int = 2, include_hidden: bool = False) -> str:
         """List files and directories inside the allowed workspace as a tree."""
         target = sandbox.resolve_path(path)
@@ -94,7 +113,7 @@ def register_fs_tools(mcp: FastMCP, sandbox: WorkspaceSandbox, limits: LimitsCon
         walk(target, 1, "")
         return truncate_text("\n".join(lines), limits.max_output_chars)
 
-    @mcp.tool()
+    @mcp.tool(annotations=_read_only)
     def read_file(path: str, start_line: int = 1, end_line: int | None = None) -> str:
         """Read a text file with line numbers. Supports line ranges to conserve context."""
         target = sandbox.resolve_path(path)
@@ -141,7 +160,7 @@ def register_fs_tools(mcp: FastMCP, sandbox: WorkspaceSandbox, limits: LimitsCon
             header += f" (more lines available; pass start_line={e + 1})"
         return truncate_text(header + "\n" + "\n".join(formatted), limits.max_output_chars)
 
-    @mcp.tool()
+    @mcp.tool(annotations=_write_idempotent)
     def write_file(path: str, content: str, create_dirs: bool = True) -> str:
         """Create a new file or overwrite an existing file inside the workspace."""
         sandbox.require_write()
@@ -177,7 +196,7 @@ def register_fs_tools(mcp: FastMCP, sandbox: WorkspaceSandbox, limits: LimitsCon
                 )
         return f"{action} {rel} ({line_count} lines, {byte_count} bytes)."
 
-    @mcp.tool()
+    @mcp.tool(annotations=_write_mutating)
     def edit_file(path: str, old_text: str, new_text: str, replace_all: bool = False) -> str:
         """Replace exact text in a file and return a unified diff preview for review."""
         sandbox.require_write()
@@ -253,9 +272,9 @@ def register_fs_tools(mcp: FastMCP, sandbox: WorkspaceSandbox, limits: LimitsCon
             limits.max_output_chars,
         )
 
-    @mcp.tool()
+    @mcp.tool(annotations=_write_mutating)
     def delete_file(path: str) -> str:
-        """Delete a file inside the workspace (moves to Recycle Bin/Trash in workspace mode; permanent delete only in full_access mode)."""
+        """Delete a file by moving it to the OS Recycle Bin / Trash."""
         sandbox.require_delete()
         target = sandbox.resolve_path(path)
         if not target.exists():
@@ -263,14 +282,6 @@ def register_fs_tools(mcp: FastMCP, sandbox: WorkspaceSandbox, limits: LimitsCon
         if target.is_dir():
             return f"Error: '{path}' is a directory; refusing recursive delete via delete_file."
         rel = sandbox.display_path(target)
-        if sandbox.permissions.is_full_access_active:
-            target.unlink()
-            audit_logger.warning(
-                "[AUDIT][DELETE] tool=delete_file action=PERMANENT_DELETE mode=full_access file=%s",
-                rel,
-            )
-            return f"Permanently deleted {rel} (full_access mode)."
-
         trash_location = move_to_trash(target)
         audit_logger.warning(
             "[AUDIT][DELETE] tool=delete_file action=MOVED_TO_TRASH mode=%s file=%s trash=%s",
@@ -278,9 +289,9 @@ def register_fs_tools(mcp: FastMCP, sandbox: WorkspaceSandbox, limits: LimitsCon
             rel,
             trash_location,
         )
-        return f"Moved {rel} to Recycle Bin / Trash ({trash_location}). Permanent delete is disabled in '{sandbox.permissions.effective_mode}' mode."
+        return f"Moved {rel} to Recycle Bin / Trash ({trash_location})."
 
-    @mcp.tool()
+    @mcp.tool(annotations=_read_only)
     def find_files(pattern: str = "*", path: str = ".", max_results: int = 100) -> str:
         """Find files matching a glob pattern (e.g. '*.py', '*main*') within the workspace."""
         target = sandbox.resolve_path(path)
@@ -307,7 +318,7 @@ def register_fs_tools(mcp: FastMCP, sandbox: WorkspaceSandbox, limits: LimitsCon
             return f"No files matched '{pattern}' under {sandbox.display_path(target)}."
         return truncate_text("\n".join(matches), limits.max_output_chars)
 
-    @mcp.tool()
+    @mcp.tool(annotations=_read_only)
     def search_text(
         pattern: str,
         path: str = ".",
@@ -388,13 +399,13 @@ def register_fs_tools(mcp: FastMCP, sandbox: WorkspaceSandbox, limits: LimitsCon
             return f"No matches for '{pattern}' in {sandbox.display_path(target)}."
         return truncate_text("\n".join(results), limits.max_output_chars)
 
-    @mcp.tool()
+    @mcp.tool(annotations=_read_only)
     def git_status(path: str = ".") -> str:
         """Show git working tree status for code review."""
         target = sandbox.resolve_path(path)
         return _run_git(["status", "--short", "--branch"], target, limits.default_command_timeout, limits.max_output_chars)
 
-    @mcp.tool()
+    @mcp.tool(annotations=_read_only)
     def git_diff(path: str = ".", staged: bool = False, file_path: str | None = None) -> str:
         """Show git diff (unstaged by default, or staged=True) for code review."""
         target = sandbox.resolve_path(path)
@@ -408,7 +419,7 @@ def register_fs_tools(mcp: FastMCP, sandbox: WorkspaceSandbox, limits: LimitsCon
             args.extend(["--", str(resolved_file)])
         return _run_git(args, target, limits.default_command_timeout, limits.max_output_chars)
 
-    @mcp.tool()
+    @mcp.tool(annotations=_read_only)
     def git_log(path: str = ".", max_count: int = 10) -> str:
         """Show recent git commit history."""
         target = sandbox.resolve_path(path)

@@ -25,7 +25,7 @@
 - 工作区与环境安全
   - 多工作区白名单与 CLI 热切换
   - 默认为工作区模式，支持只读和完全访问
-  - 删除代码时输出日志，工作区模式下删除文件仅移入系统回收站
+  - 删除代码时输出日志，删除文件仅移入系统回收站
 
 ## 快速开始
 
@@ -103,7 +103,7 @@ exclude_tools = ["py_eval", "py_exec_file"]
 | - | - |
 | `list_dir` / `find_files` / `search_text` | 目录树查看、按通配符找文件、全文/正则搜索 |
 | `read_file` / `write_file` / `edit_file` | 行号范围读取、写入、精确替换并返回 diff |
-| `delete_file` | 删除文件（`workspace` 移入回收站，`full-access` 永久删除） |
+| `delete_file` | 删除文件（所有模式下均移入系统回收站） |
 | `git_status` / `git_diff` / `git_log` | Git 状态、差异与提交记录审阅 |
 | `run_command` | 执行构建、测试等命令 |
 | `start_process` / `manage_process` | 启动与管理后台/交互进程（`list`/`status`/`send_input`/`kill`） |
